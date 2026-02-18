@@ -68,6 +68,7 @@
 		updateChatById,
 		updateChatFolderIdById
 	} from '$lib/apis/chats';
+	import { syncConversation } from '$lib/services/convexSync';
 	import { generateOpenAIChatCompletion } from '$lib/apis/openai';
 	import { processWeb, processWebSearch, processYoutubeVideo } from '$lib/apis/retrieval';
 	import { getAndUpdateUserLocation, getUserSettings } from '$lib/apis/users';
@@ -1238,6 +1239,11 @@
 
 				currentChatPage.set(1);
 				await chats.set(await getChatList(localStorage.token, $currentChatPage));
+
+				// Sync completed chat to Convex
+				if (chat && $user?.id) {
+					syncConversation($user.id, chat.id, chat.title ?? '', chat);
+				}
 			}
 		}
 
@@ -2415,6 +2421,11 @@
 			_chatId = chat.id;
 			await chatId.set(_chatId);
 
+			// Sync new chat to Convex
+			if (chat && $user?.id) {
+				syncConversation($user.id, chat.id, chat.title ?? $i18n.t('New Chat'), chat);
+			}
+
 			window.history.replaceState(history.state, '', `/c/${_chatId}`);
 
 			await tick();
@@ -2444,6 +2455,11 @@
 				});
 				currentChatPage.set(1);
 				await chats.set(await getChatList(localStorage.token, $currentChatPage));
+
+				// Sync updated chat to Convex
+				if (chat && $user?.id) {
+					syncConversation($user.id, chat.id, chat.title ?? '', chat);
+				}
 			}
 		}
 	};

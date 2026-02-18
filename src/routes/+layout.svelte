@@ -57,6 +57,7 @@
 	import SyncStatsModal from '$lib/components/chat/Settings/SyncStatsModal.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import { getUserSettings } from '$lib/apis/users';
+	import { loadSettings, syncSettings } from '$lib/services/convexSync';
 	import dayjs from 'dayjs';
 	import { getChannels } from '$lib/apis/channels';
 
@@ -741,6 +742,20 @@
 				} else {
 					settings.set(JSON.parse(localStorage.getItem('settings') ?? '{}'));
 				}
+
+				// Restore from Convex if available (cloud backup)
+				if (value?.id) {
+					const convexSettings = await loadSettings(value.id);
+					if (convexSettings) {
+						// Merge Convex settings, preferring locally saved values if present
+						const merged = { ...convexSettings, ...$settings };
+						settings.set(merged);
+					} else {
+						// First time: push current settings to Convex
+						syncSettings(value.id, $settings);
+					}
+				}
+
 				setTextScale($settings?.textScale ?? 1);
 
 				// Set up the token expiry check

@@ -18,6 +18,7 @@
 		updateChatById,
 		updateChatFolderIdById
 	} from '$lib/apis/chats';
+	import { removeConversation } from '$lib/services/convexSync';
 	import {
 		chatId,
 		chatTitle as _chatTitle,
@@ -144,6 +145,9 @@
 		});
 
 		if (res) {
+			// Remove from Convex
+			removeConversation(id);
+
 			tags.set(await getAllTags(localStorage.token));
 			if ($chatId === id) {
 				await goto('/');

@@ -4,6 +4,7 @@
 	import { config, models, settings, user } from '$lib/stores';
 	import { updateUserSettings } from '$lib/apis/users';
 	import { getModels as _getModels } from '$lib/apis';
+	import { syncSettings } from '$lib/services/convexSync';
 	import { goto } from '$app/navigation';
 
 	import Modal from '../common/Modal.svelte';
@@ -533,6 +534,9 @@
 		await settings.set({ ...$settings, ...updated });
 		await models.set(await getModels());
 		await updateUserSettings(localStorage.token, { ui: $settings });
+		if ($user?.id) {
+			syncSettings($user.id, $settings);
+		}
 	};
 
 	const getModels = async () => {
