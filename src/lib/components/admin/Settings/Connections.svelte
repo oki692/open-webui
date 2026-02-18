@@ -10,6 +10,7 @@
 	import { getConnectionsConfig, setConnectionsConfig } from '$lib/apis/configs';
 
 	import { config, models, settings, user } from '$lib/stores';
+	import { syncConnections } from '$lib/services/convexSync';
 
 	import Switch from '$lib/components/common/Switch.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
@@ -115,6 +116,11 @@
 			toast.success($i18n.t('Connections settings updated'));
 			await models.set(await getModels());
 			await config.set(await getBackendConfig());
+
+			// Sync connections to Convex
+			if ($user?.id) {
+				syncConnections($user.id, connectionsConfig);
+			}
 		}
 	};
 
